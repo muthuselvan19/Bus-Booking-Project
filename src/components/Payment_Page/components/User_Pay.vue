@@ -410,7 +410,7 @@
           </v-btn>
 
           <div class="text-center mt-3" style="font-size: 0.72rem; color: #94A3B8;">
-            Instant ticket confirmation • Terms &amp; Cancellation Policy apply
+            No real payment charged • Instant e-ticket saved in your browser
           </div>
         </div>
       </v-col>
@@ -557,11 +557,24 @@ export default {
           this.loadingCoupons = false;
           if (res.data && res.data.status !== constant.ERROR_STATUS && res.data.data) {
             this.dbCoupons = res.data.data;
+            this.applyPendingCoupon();
           }
         })
         .catch(() => {
           this.loadingCoupons = false;
         });
+    },
+    applyPendingCoupon() {
+      let pending = "";
+      try {
+        pending = localStorage.getItem("wb_pending_coupon") || "";
+      } catch (e) {}
+      if (!pending) return;
+      try {
+        localStorage.removeItem("wb_pending_coupon");
+      } catch (e) {}
+      this.Copoun_val = pending;
+      this.coupon_checker();
     },
     applyQuickCoupon(code) {
       if (this.appliedCouponCode === code && this.Discount > 0) {
@@ -694,6 +707,7 @@ export default {
           const bookedData = buildLocalTicket(generatedId);
           this.$store.commit("all_data", bookedData);
           this.$store.commit("booked_seats_update", bookedData);
+          this.$store.commit("clearPendingPassengers");
           this.paying = false;
           this.$router.push("/booked");
         })
@@ -703,6 +717,7 @@ export default {
           const bookedData = buildLocalTicket(fallbackId);
           this.$store.commit("all_data", bookedData);
           this.$store.commit("booked_seats_update", bookedData);
+          this.$store.commit("clearPendingPassengers");
           this.$router.push("/booked");
         });
     },

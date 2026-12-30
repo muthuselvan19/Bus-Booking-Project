@@ -1,0 +1,869 @@
+/* Global dark mode theme tokens & overrides for RouteOne */
+
+html[data-theme="dark"],
+body.routeone-dark,
+.v-application.theme--dark {
+  --wb-primary: #fb7185;
+  --wb-primary-dark: #e11d48;
+  --wb-primary-soft: rgba(225, 29, 72, 0.16);
+  --wb-navy: #f1f5f9;
+  --wb-slate: #cbd5e1;
+  --wb-muted: #94a3b8;
+  --wb-border: #243249;
+  --wb-surface: #111a2e;
+  --wb-surface-alt: #162137;
+  --wb-canvas: #0b1120;
+  --wb-success: #10b981;
+  --wb-success-soft: rgba(16, 185, 129, 0.16);
+  --wb-shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
+  --wb-shadow-md: 0 10px 26px -8px rgba(0, 0, 0, 0.55);
+  --wb-shadow-lg: 0 20px 44px -12px rgba(0, 0, 0, 0.65);
+  color-scheme: dark;
+}
+
+body.routeone-dark,
+.v-application.theme--dark .app-root {
+  background: var(--wb-canvas) !important;
+  color: var(--wb-navy) !important;
+}
+
+/* Smooth theme transition on core surfaces */
+.app-root,
+.wb-card,
+.top-nav-bar,
+.wb-footer,
+.auth-shell,
+.auth-card,
+.boarding-pass-card,
+.ticket-stub,
+.ticket-route,
+.stepper-inner,
+.floating-action-bar {
+  transition: background-color 0.22s ease, border-color 0.22s ease,
+    color 0.22s ease;
+}
+
+/* Cards & shared surfaces */
+.theme--dark .wb-card {
+  background: var(--wb-surface) !important;
+  border-color: var(--wb-border) !important;
+  box-shadow: var(--wb-shadow-sm) !important;
+}
+
+.theme--dark .wb-card-interactive:hover {
+  border-color: #3b4f6e !important;
+  box-shadow: var(--wb-shadow-md) !important;
+}
+
+/* Keep RouteOne wordmark crisp on dark header/footer */
+.theme--dark .routeone-name {
+  color: #f8fafc !important;
+}
+
+.theme--dark .routeone-accent {
+  color: #fb7185 !important;
+}
+
+.theme--dark .routeone-tag {
+  color: #94a3b8 !important;
+}
+
+.theme--dark .routeone-mark-frame {
+  border-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+/* Navbar */
+.theme--dark .top-nav-bar {
+  background: rgba(11, 17, 32, 0.88) !important;
+  border-bottom-color: var(--wb-border) !important;
+}
+
+.theme--dark .nav-links-wrap {
+  background: #162137 !important;
+}
+
+.theme--dark .nav-pill {
+  color: #cbd5e1 !important;
+}
+
+.theme--dark .nav-pill:hover {
+  color: #ffffff !important;
+}
+
+.theme--dark .nav-pill.active {
+  background: #22304b !important;
+  color: #fb7185 !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35) !important;
+}
+
+.theme--dark .user-profile-trigger {
+  background: #162137 !important;
+  border-color: var(--wb-border) !important;
+}
+
+.theme--dark .user-profile-trigger:hover {
+  background: #1e2c46 !important;
+  border-color: #3b4f6e !important;
+}
+
+.theme--dark .user-name-text {
+  color: #f1f5f9 !important;
+}
+
+.theme--dark .info-row {
+  color: #cbd5e1 !important;
+}
+
+/* Footer */
+.theme--dark .wb-footer {
+  background: var(--wb-surface) !important;
+  border-top-color: var(--wb-border) !important;
+}
+
+.theme--dark .footer-tagline,
+.theme--dark .footer-badge {
+  color: #cbd5e1 !important;
+}
+
+.theme--dark .footer-copy {
+  color: #64748b !important;
+}
+
+/* Auth pages (Login & Sign Up) */
+.theme--dark .auth-shell,
+.theme--dark .auth-form-panel {
+  background: var(--wb-canvas) !important;
+}
+
+.theme--dark .auth-card {
+  background: var(--wb-surface) !important;
+  border-color: var(--wb-border) !important;
+  box-shadow: var(--wb-shadow-md) !important;
+}
+
+.theme--dark .auth-title {
+  color: #f1f5f9 !important;
+}
+
+.theme--dark .auth-subtitle {
+  color: #94a3b8 !important;
+}
+
+.theme--dark .field-label {
+  color: #cbd5e1 !important;
+}
+
+.theme--dark .auth-divider {
+  color: #64748b !important;
+}
+
+.theme--dark .auth-divider::before,
+.theme--dark .auth-divider::after {
+  background: var(--wb-border) !important;
+}
+
+.theme--dark .demo-hint {
+  background: var(--wb-surface-alt) !important;
+  border-color: #334155 !important;
+}
+
+.theme--dark .demo-hint-title {
+  color: #94a3b8 !important;
+}
+
+.theme--dark .demo-hint-creds {
+  color: #f1f5f9 !important;
+}
+
+/* Home search & bus results */
+.theme--dark .search-card {
+  box-shadow: 0 20px 42px -14px rgba(0, 0, 0, 0.65) !important;
+}
+
+.theme--dark .search-label {
+  color: #94a3b8 !important;
+}
+
+.theme--dark .swap-btn {
+  background: rgba(225, 29, 72, 0.16) !important;
+  border-color: rgba(251, 113, 133, 0.35) !important;
+}
+
+.theme--dark .day-toggle {
+  background: #162137 !important;
+}
+
+.theme--dark .day-btn {
+  color: #cbd5e1 !important;
+}
+
+.theme--dark .day-btn.active {
+  background: #e11d48 !important;
+  color: #ffffff !important;
+}
+
+.theme--dark .popular-label {
+  color: #cbd5e1 !important;
+}
+
+.theme--dark .route-chip {
+  background: var(--wb-surface) !important;
+  border-color: var(--wb-border) !important;
+  color: #cbd5e1 !important;
+}
+
+.theme--dark .route-chip:hover {
+  background: rgba(225, 29, 72, 0.16) !important;
+  border-color: rgba(251, 113, 133, 0.45) !important;
+  color: #fda4af !important;
+}
+
+.theme--dark .route-chip.active {
+  background: rgba(225, 29, 72, 0.2) !important;
+  border-color: #fb7185 !important;
+  color: #fda4af !important;
+}
+
+.theme--dark .route-chip-clear {
+  background: #162137 !important;
+  color: #94a3b8 !important;
+}
+
+.theme--dark .feature-card {
+  background: var(--wb-surface) !important;
+  border-color: var(--wb-border) !important;
+}
+
+.theme--dark .feature-icon {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+.theme--dark .feature-title {
+  color: #f1f5f9 !important;
+}
+
+.theme--dark .feature-desc {
+  color: #94a3b8 !important;
+}
+
+.theme--dark .route-heading,
+.theme--dark .operator-name,
+.theme--dark .time-val {
+  color: #f1f5f9 !important;
+}
+
+.theme--dark .date-pill,
+.theme--dark .type-pill {
+  background: #162137 !important;
+  color: #cbd5e1 !important;
+}
+
+.theme--dark .count-pill {
+  background: rgba(225, 29, 72, 0.18) !important;
+  color: #fda4af !important;
+}
+
+.theme--dark .filter-row {
+  border-top-color: var(--wb-border) !important;
+}
+
+.theme--dark .filter-label,
+.theme--dark .amenity-tag,
+.theme--dark .city-val,
+.theme--dark .duration-label {
+  color: #94a3b8 !important;
+}
+
+.theme--dark .filter-chip {
+  background: #162137 !important;
+  border-color: var(--wb-border) !important;
+  color: #cbd5e1 !important;
+}
+
+.theme--dark .filter-chip:hover {
+  background: #1f2e4a !important;
+  border-color: #3b4f6e !important;
+}
+
+.theme--dark .filter-chip.active {
+  background: #e11d48 !important;
+  border-color: #e11d48 !important;
+  color: #ffffff !important;
+}
+
+.theme--dark .empty-icon,
+.theme--dark .empty-ticket-icon,
+.theme--dark .header-icon,
+.theme--dark .section-icon,
+.theme--dark .deck-icon {
+  background: rgba(225, 29, 72, 0.16) !important;
+}
+
+.theme--dark .section-icon-navy {
+  background: #162137 !important;
+}
+
+.theme--dark .deck-icon-purple,
+.theme--dark .upper-pill {
+  background: rgba(124, 58, 237, 0.2) !important;
+}
+
+.theme--dark .upper-pill {
+  color: #c4b5fd !important;
+}
+
+.theme--dark .timeline-box {
+  background: var(--wb-surface-alt) !important;
+  border-color: var(--wb-border) !important;
+}
+
+.theme--dark .track-line,
+.theme--dark .track-dash {
+  border-top-color: #334155 !important;
+}
+
+.theme--dark .price-col {
+  border-top-color: var(--wb-border) !important;
+}
+
+.theme--dark .price-amount,
+.theme--dark .total-amount,
+.theme--dark .floating-total,
+.theme--dark .fare-paid {
+  color: #34d399 !important;
+}
+
+/* Booking Stepper */
+.theme--dark .stepper-inner {
+  background: var(--wb-surface) !important;
+  border-color: var(--wb-border) !important;
+}
+
+.theme--dark .step-circle {
+  background: #1e293b !important;
+  color: #94a3b8 !important;
+}
+
+.theme--dark .step-label {
+  color: #94a3b8 !important;
+}
+
+.theme--dark .step-item.is-active .step-label {
+  color: #f1f5f9 !important;
+}
+
+.theme--dark .step-line {
+  background: #243249 !important;
+}
+
+/* Seat Selection */
+.theme--dark .back-circle-btn {
+  background: #162137 !important;
+}
+
+.theme--dark .bus-type-pill,
+.theme--dark .mini-type-pill,
+.theme--dark .seat-tag,
+.theme--dark .berth-pill {
+  background: rgba(225, 29, 72, 0.18) !important;
+  border-color: rgba(251, 113, 133, 0.35) !important;
+  color: #fda4af !important;
+}
+
+.theme--dark .route-mini-pill,
+.theme--dark .summary-route-box,
+.theme--dark .passenger-box {
+  background: var(--wb-surface-alt) !important;
+  border-color: var(--wb-border) !important;
+}
+
+.theme--dark .price-pill {
+  background: rgba(16, 185, 129, 0.16) !important;
+  color: #34d399 !important;
+}
+
+.theme--dark .price-pill span {
+  color: #6ee7b7 !important;
+}
+
+.theme--dark .legend-item,
+.theme--dark .driver-badge {
+  color: #cbd5e1 !important;
+}
+
+.theme--dark .driver-badge {
+  background: #162137 !important;
+}
+
+.theme--dark .legend-sep {
+  background: var(--wb-border) !important;
+}
+
+.theme--dark .deck-header {
+  border-bottom-color: var(--wb-border) !important;
+}
+
+.theme--dark .deck-title,
+.theme--dark .section-title {
+  color: #f1f5f9 !important;
+}
+
+.theme--dark .deck-sub,
+.theme--dark .section-sub {
+  color: #94a3b8 !important;
+}
+
+.theme--dark .deck-windshield {
+  background: linear-gradient(90deg, transparent, #3b4f6e, transparent) !important;
+}
+
+.theme--dark .aisle-dash {
+  border-left-color: #243249 !important;
+}
+
+.theme--dark .is-available,
+.theme--dark .legend-box.available {
+  background: #162137 !important;
+  border-color: #3b4f6e !important;
+  color: #e2e8f0 !important;
+}
+
+.theme--dark .is-available:hover {
+  background: rgba(225, 29, 72, 0.18) !important;
+  border-color: #fb7185 !important;
+}
+
+.theme--dark .sleeper-pillow,
+.theme--dark .seater-headrest {
+  background: #475569 !important;
+}
+
+.theme--dark .is-female-only,
+.theme--dark .legend-box.female-only {
+  background: rgba(219, 39, 119, 0.16) !important;
+  border-color: #f472b6 !important;
+  color: #f9a8d4 !important;
+}
+
+.theme--dark .is-female-only:hover {
+  background: rgba(219, 39, 119, 0.28) !important;
+}
+
+.theme--dark .is-pwd-reserved,
+.theme--dark .legend-box.reserved-pwd {
+  background: rgba(13, 148, 136, 0.16) !important;
+  border-color: #2dd4bf !important;
+  color: #5eead4 !important;
+}
+
+.theme--dark .is-pwd-reserved:hover {
+  background: rgba(13, 148, 136, 0.28) !important;
+}
+
+.theme--dark .rule-female,
+.theme--dark .rule-note-female {
+  background: rgba(219, 39, 119, 0.16) !important;
+  border-color: rgba(244, 114, 182, 0.35) !important;
+  color: #f9a8d4 !important;
+}
+
+.theme--dark .rule-pwd {
+  background: rgba(13, 148, 136, 0.16) !important;
+  border-color: rgba(45, 212, 191, 0.35) !important;
+  color: #5eead4 !important;
+}
+
+.theme--dark .floating-action-bar {
+  background: rgba(17, 26, 46, 0.94) !important;
+  border-color: #334155 !important;
+  box-shadow: 0 20px 44px -10px rgba(0, 0, 0, 0.72) !important;
+}
+
+.theme--dark .selected-count-badge {
+  background: #e11d48 !important;
+}
+
+.theme--dark .gender-toggle {
+  background: #0f172a !important;
+}
+
+.theme--dark .gender-btn {
+  color: #cbd5e1 !important;
+}
+
+/* Payment Page */
+.theme--dark .ssl-pill,
+.theme--dark .fastest-badge {
+  background: rgba(16, 185, 129, 0.16) !important;
+  color: #34d399 !important;
+}
+
+.theme--dark .coupon-ticket,
+.theme--dark .coupon-shimmer-card {
+  background: var(--wb-surface-alt) !important;
+  border-color: #334155 !important;
+}
+
+.theme--dark .coupon-ticket:hover {
+  background: rgba(225, 29, 72, 0.14) !important;
+  border-color: #fb7185 !important;
+}
+
+.theme--dark .coupon-ticket.applied {
+  background: rgba(16, 185, 129, 0.16) !important;
+  border-color: #10b981 !important;
+}
+
+.theme--dark .coupon-code,
+.theme--dark .upi-title,
+.theme--dark .summary-time {
+  color: #f1f5f9 !important;
+}
+
+.theme--dark .coupon-meta,
+.theme--dark .upi-desc,
+.theme--dark .summary-city {
+  color: #94a3b8 !important;
+}
+
+.theme--dark .method-tabs {
+  background: #162137 !important;
+}
+
+.theme--dark .method-tab {
+  color: #94a3b8 !important;
+}
+
+.theme--dark .method-tab.active {
+  background: #22304b !important;
+  color: #f1f5f9 !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35) !important;
+}
+
+.theme--dark .upi-card {
+  background: var(--wb-surface-alt) !important;
+  border-color: var(--wb-border) !important;
+}
+
+.theme--dark .upi-card:hover {
+  background: #1c2a44 !important;
+  border-color: #3b4f6e !important;
+}
+
+.theme--dark .upi-card.selected {
+  background: rgba(225, 29, 72, 0.14) !important;
+  border-color: #fb7185 !important;
+}
+
+.theme--dark .radio-dot {
+  border-color: #475569 !important;
+}
+
+.theme--dark .passenger-row {
+  border-bottom-color: var(--wb-border) !important;
+}
+
+.theme--dark .fare-row {
+  color: #cbd5e1 !important;
+}
+
+.theme--dark .fare-row.discount {
+  color: #34d399 !important;
+}
+
+/* My Bookings */
+.theme--dark .stat-label {
+  color: #94a3b8 !important;
+}
+
+.theme--dark .stat-value,
+.theme--dark .ticket-operator,
+.theme--dark .route-city,
+.theme--dark .passenger-name {
+  color: #f1f5f9 !important;
+}
+
+.theme--dark .boarding-pass-card {
+  background: var(--wb-surface) !important;
+  border-color: var(--wb-border) !important;
+  box-shadow: var(--wb-shadow-md) !important;
+}
+
+.theme--dark .boarding-pass-card.is-expired-card {
+  background: #0f1626 !important;
+  border-color: rgba(220, 38, 38, 0.35) !important;
+}
+
+.theme--dark .ticket-main {
+  border-right-color: #334155 !important;
+}
+
+@media (max-width: 959px) {
+  .theme--dark .ticket-main {
+    border-bottom-color: #334155 !important;
+  }
+}
+
+.theme--dark .ticket-stub {
+  background: var(--wb-surface-alt) !important;
+}
+
+.theme--dark .stub-notch {
+  background: var(--wb-canvas) !important;
+  border-color: var(--wb-border) !important;
+}
+
+.theme--dark .ticket-route {
+  background: var(--wb-surface-alt) !important;
+  border-color: var(--wb-border) !important;
+}
+
+.theme--dark .route-time {
+  color: #cbd5e1 !important;
+}
+
+.theme--dark .route-time.depart {
+  color: #fb7185 !important;
+}
+
+.theme--dark .ticket-id-pill,
+.theme--dark .date-meta-pill.booked-meta,
+.theme--dark .meta-none,
+.theme--dark .cancelled-pill {
+  background: #1e293b !important;
+  color: #cbd5e1 !important;
+  border-color: #334155 !important;
+}
+
+.theme--dark .date-meta-pill {
+  background: rgba(225, 29, 72, 0.16) !important;
+  color: #f1f5f9 !important;
+}
+
+.theme--dark .confirmed-pill,
+.theme--dark .meta-coupon {
+  background: rgba(16, 185, 129, 0.16) !important;
+  color: #34d399 !important;
+}
+
+.theme--dark .expired-pill {
+  background: rgba(220, 38, 38, 0.18) !important;
+  border-color: rgba(248, 113, 113, 0.4) !important;
+  color: #fca5a5 !important;
+}
+
+.theme--dark .starting-pill {
+  background: rgba(245, 158, 11, 0.18) !important;
+  border-color: rgba(251, 191, 36, 0.4) !important;
+  color: #fcd34d !important;
+}
+
+.theme--dark .journey-alert {
+  border-color: rgba(251, 191, 36, 0.4) !important;
+}
+
+.theme--dark .meta-payment {
+  background: rgba(99, 102, 241, 0.18) !important;
+  color: #a5b4fc !important;
+}
+
+.theme--dark .ticket-meta {
+  border-top-color: var(--wb-border) !important;
+}
+
+/* Keep QR frame white so real QR scanners can always read active passes */
+.theme--dark .qr-frame {
+  background: #ffffff !important;
+  border-color: #334155 !important;
+}
+
+.theme--dark .qr-frame.qr-expired {
+  background: #fef2f2 !important;
+  border-color: rgba(248, 113, 113, 0.5) !important;
+}
+
+/* Vuetify inputs, dialogs, menus, date pickers */
+.theme--dark .v-text-field--outlined fieldset {
+  border-color: #334155 !important;
+}
+
+.theme--dark .v-text-field--outlined.v-input--is-focused fieldset {
+  border-color: var(--wb-primary) !important;
+}
+
+.theme--dark .v-card:not(.wb-card) {
+  background-color: var(--wb-surface) !important;
+}
+
+.theme--dark .v-menu__content .v-list {
+  background: var(--wb-surface) !important;
+}
+
+.theme--dark .v-picker__body {
+  background: var(--wb-surface) !important;
+}
+
+/* Shimmer skeletons */
+.theme--dark .shimmer {
+  background: #1a263c !important;
+}
+
+.theme--dark .shimmer::after {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.08) 50%,
+    rgba(255, 255, 255, 0) 100%
+  ) !important;
+}
+
+/* Override common hardcoded dark inline text colors in dark mode */
+.theme--dark [style*="color: #0F172A"],
+.theme--dark [style*="color:#0F172A"],
+.theme--dark [style*="color: #0f172a"],
+.theme--dark [style*="color:#0f172a"],
+.theme--dark [style*="color: rgb(15, 23, 42)"] {
+  color: #f1f5f9 !important;
+}
+
+.theme--dark [style*="color: #334155"],
+.theme--dark [style*="color: #475569"],
+.theme--dark [style*="color: rgb(71, 85, 105)"] {
+  color: #cbd5e1 !important;
+}
+
+.theme--dark [style*="color: #64748B"],
+.theme--dark [style*="color: #64748b"],
+.theme--dark [style*="color: rgb(100, 116, 139)"] {
+  color: #94a3b8 !important;
+}
+
+.theme--dark [style*="color: #92400E"] {
+  color: #fde68a !important;
+}
+
+.theme--dark [style*="color: #B45309"] {
+  color: #fcd34d !important;
+}
+
+.theme--dark [style*="color: #E11D48"],
+.theme--dark [style*="color: rgb(225, 29, 72)"] {
+  color: #fb7185 !important;
+}
+
+.theme--dark [style*="background: #F8FAFC"],
+.theme--dark [style*="background-color: #F8FAFC"] {
+  background: #162137 !important;
+}
+
+.theme--dark [style*="border-color: #CBD5E1"] {
+  border-color: #334155 !important;
+}
+
+/* Dark scrollbars */
+.theme--dark ::-webkit-scrollbar-track {
+  background: #0b1120;
+}
+
+.theme--dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+
+.theme--dark ::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+/* Offers Page */
+.theme--dark .offer-filter-label,
+.theme--dark .offer-desc,
+.theme--dark .offer-valid-pill,
+.theme--dark .redeem-step-desc {
+  color: #94a3b8 !important;
+}
+
+.theme--dark .offer-filter-chip {
+  background: #162137 !important;
+  border-color: var(--wb-border) !important;
+  color: #cbd5e1 !important;
+}
+
+.theme--dark .offer-filter-chip:hover {
+  background: #1f2e4a !important;
+  border-color: #3b4f6e !important;
+}
+
+.theme--dark .offer-filter-chip.active {
+  background: #e11d48 !important;
+  border-color: #e11d48 !important;
+  color: #ffffff !important;
+}
+
+.theme--dark .offer-count-pill {
+  background: rgba(225, 29, 72, 0.18) !important;
+  color: #fda4af !important;
+}
+
+.theme--dark .empty-offer-icon,
+.theme--dark .redeem-step-num {
+  background: rgba(225, 29, 72, 0.16) !important;
+  color: #fda4af !important;
+}
+
+.theme--dark .offer-title,
+.theme--dark .code-text,
+.theme--dark .offer-steps-heading,
+.theme--dark .redeem-step-title {
+  color: #f1f5f9 !important;
+}
+
+.theme--dark .badge-rose {
+  background: rgba(225, 29, 72, 0.18) !important;
+  border-color: rgba(251, 113, 133, 0.35) !important;
+  color: #fda4af !important;
+}
+
+.theme--dark .badge-indigo {
+  background: rgba(99, 102, 241, 0.2) !important;
+  border-color: rgba(165, 180, 252, 0.35) !important;
+  color: #c7d2fe !important;
+}
+
+.theme--dark .offer-meta-chip {
+  background: #1e293b !important;
+  color: #cbd5e1 !important;
+}
+
+.theme--dark .offer-meta-green {
+  background: rgba(16, 185, 129, 0.16) !important;
+  color: #34d399 !important;
+}
+
+.theme--dark .offer-divider {
+  border-top-color: #243249 !important;
+}
+
+.theme--dark .offer-notch {
+  background: var(--wb-canvas) !important;
+  border-color: var(--wb-border) !important;
+}
+
+.theme--dark .offer-bottom {
+  background: var(--wb-surface-alt) !important;
+}
+
+.theme--dark .code-box {
+  background: #0f172a !important;
+  border-color: #334155 !important;
+}
+
+/* Print stays clean white regardless of dark mode */
+@media print {
+  body.routeone-dark,
+  .theme--dark .app-root,
+  .theme--dark .boarding-pass-card,
+  .theme--dark .ticket-stub,
+  .theme--dark .ticket-route {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+}

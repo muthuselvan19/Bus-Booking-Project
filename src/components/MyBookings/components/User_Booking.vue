@@ -41,6 +41,38 @@
       </div>
     </div>
 
+    <!-- Journey Time Reached Alert -->
+    <v-alert
+      v-if="!loading && startedTickets.length > 0"
+      type="warning"
+      text
+      prominent
+      icon="mdi-bus-clock"
+      class="rounded-xl mb-5 journey-alert"
+    >
+      <div class="d-flex flex-wrap align-center justify-space-between" style="gap: 8px;">
+        <div>
+          <div class="font-weight-bold" style="color: #92400E;">
+            {{
+              startedTickets.length === 1
+                ? "Your journey is about to start!"
+                : "Your journeys are about to start!"
+            }}
+          </div>
+          <div class="text-caption mt-1" style="color: #B45309;">
+            <template v-if="startedTickets.length === 1">
+              {{ startedTickets[0].from }} → {{ startedTickets[0].to }}
+              • Seat {{ startedTickets[0].seat_no }}
+              • {{ startedTickets[0].departure_time || startedTickets[0].depart }}
+            </template>
+            <template v-else>
+              {{ startedTickets.length }} booked tickets for today have crossed their departure time.
+            </template>
+          </div>
+        </div>
+      </div>
+    </v-alert>
+
     <!-- Summary Stats + Search Strip -->
     <v-row v-if="!loading && ticketList.length > 0" dense class="mb-5">
       <v-col cols="4" sm="2">
@@ -187,20 +219,28 @@
       <article
         v-for="(ticket, index) in filteredTickets"
         :key="(ticket.ticket_id || 't') + '-' + (ticket.seat_no || index) + '-' + index"
-        :class="['boarding-pass-card mb-6', { 'is-expired-card': isTicketExpired(ticket) }]"
+        :class="['boarding-pass-card mb-6', { 'is-expired-card': isTicketInactive(ticket) }]"
       >
         <v-row no-gutters>
           <!-- Main Ticket Body -->
           <v-col cols="12" md="8" class="ticket-main pa-6">
             <div class="d-flex flex-wrap align-center justify-space-between mb-4" style="gap: 8px;">
               <div class="d-flex align-center flex-wrap" style="gap: 10px;">
-                <span v-if="isTicketExpired(ticket)" class="expired-pill">
+                <span v-if="isTicketCancelled(ticket)" class="cancelled-pill">
+                  <v-icon size="13" color="#64748B" class="mr-1">mdi-cancel</v-icon>
+                  CANCELLED
+                </span>
+                <span v-else-if="isTicketExpired(ticket)" class="expired-pill">
                   <v-icon size="13" color="#DC2626" class="mr-1">mdi-close-circle</v-icon>
                   EXPIRED
                 </span>
                 <span v-else class="confirmed-pill">
                   <v-icon size="13" color="#059669" class="mr-1">mdi-check-circle</v-icon>
                   {{ (ticket.status || "CONFIRMED").toUpperCase() }}
+                </span>
+                <span v-if="isJourneyStarted(ticket)" class="starting-pill">
+                  <v-icon size="13" color="#B45309" class="mr-1">mdi-bus-clock</v-icon>
+                  JOURNEY STARTING
                 </span>
                 <span class="ticket-id-pill tabular-nums">
                   {{ ticket.ticket_id || "R1-000000" }}
@@ -304,6 +344,19 @@
                 <v-icon size="13" color="#64748B" class="mr-1">mdi-tag-off-outline</v-icon>
                 No promo applied
               </span>
+
+              <v-btn
+                v-if="!isTicketInactive(ticket)"
+                text
+                x-small
+                rounded
+                color="error"
+                class="text-capitalize font-weight-bold ml-auto"
+                @click="openCancelDialog(ticket)"
+              >
+                <v-icon left size="13">mdi-close-circle-outline</v-icon>
+                Cancel Ticket
+              </v-btn>
             </div>
           </v-col>
 
@@ -313,31 +366,43 @@
             <div class="stub-notch notch-bottom d-none d-md-block"></div>
 
             <div class="stub-overline mb-2">
-              {{ isTicketExpired(ticket) ? "TICKET EXPIRED" : "BOARDING PASS" }}
+              {{
+                isTicketCancelled(ticket)
+                  ? "TICKET CANCELLED"
+                  : isTicketExpired(ticket)
+                  ? "TICKET EXPIRED"
+                  : "BOARDING PASS"
+              }}
             </div>
 
-            <div :class="['seat-stub-badge mb-4 tabular-nums', { 'seat-stub-expired': isTicketExpired(ticket) }]">
+            <div :class="['seat-stub-badge mb-4 tabular-nums', { 'seat-stub-expired': isTicketInactive(ticket) }]">
               <div class="seat-stub-lbl">SEAT</div>
               <div class="seat-stub-val">{{ ticket.seat_no }}</div>
             </div>
 
-            <div :class="['qr-frame mb-2', { 'qr-expired': isTicketExpired(ticket) }]">
+            <div :class="['qr-frame mb-2', { 'qr-expired': isTicketInactive(ticket) }]">
               <TicketQR
                 :value="getTicketQRPayload(ticket)"
                 :size="112"
-                :class="{ 'qr-dimmed': isTicketExpired(ticket) }"
+                :class="{ 'qr-dimmed': isTicketInactive(ticket) }"
               />
-              <div v-if="isTicketExpired(ticket)" class="qr-expired-overlay" aria-label="Ticket expired">
+              <div v-if="isTicketInactive(ticket)" class="qr-expired-overlay" aria-label="Ticket inactive">
                 <svg class="qr-cross-svg" viewBox="0 0 100 100" aria-hidden="true">
-                  <line x1="8" y1="8" x2="92" y2="92" stroke="#DC2626" stroke-width="8" stroke-linecap="round" />
-                  <line x1="92" y1="8" x2="8" y2="92" stroke="#DC2626" stroke-width="8" stroke-linecap="round" />
+                  <line x1="8" y1="8" x2="92" y2="92" :stroke="isTicketCancelled(ticket) ? '#64748B' : '#DC2626'" stroke-width="8" stroke-linecap="round" />
+                  <line x1="92" y1="8" x2="8" y2="92" :stroke="isTicketCancelled(ticket) ? '#64748B' : '#DC2626'" stroke-width="8" stroke-linecap="round" />
                 </svg>
-                <span class="qr-expired-stamp">EXPIRED</span>
+                <span :class="['qr-expired-stamp', { 'qr-cancelled-stamp': isTicketCancelled(ticket) }]">
+                  {{ isTicketCancelled(ticket) ? "CANCELLED" : "EXPIRED" }}
+                </span>
               </div>
             </div>
 
+            <span v-if="isTicketCancelled(ticket)" class="cancelled-caption">
+              <v-icon size="13" color="#64748B" class="mr-1">mdi-cancel</v-icon>
+              This ticket was cancelled
+            </span>
             <span
-              v-if="isTicketExpired(ticket)"
+              v-else-if="isTicketExpired(ticket)"
               class="expired-caption"
             >
               <v-icon size="13" color="#DC2626" class="mr-1">mdi-alert-circle-outline</v-icon>
@@ -354,6 +419,40 @@
         </v-row>
       </article>
     </div>
+
+    <!-- Cancel Ticket Confirmation Dialog -->
+    <v-dialog v-model="cancelDialog" max-width="420">
+      <v-card class="pa-2" style="border-radius: 18px !important;">
+        <v-card-title class="text-h6 font-weight-bold" style="color: #0F172A;">
+          Cancel this ticket?
+        </v-card-title>
+        <v-card-text v-if="ticketToCancel" style="color: #475569;">
+          This will cancel seat <strong>{{ ticketToCancel.seat_no }}</strong> on
+          <strong>{{ ticketToCancel.bus_name }}</strong>
+          ({{ ticketToCancel.from }} → {{ ticketToCancel.to }}) and release the seat for booking again.
+        </v-card-text>
+        <v-card-actions class="px-4 pb-4 pt-1">
+          <v-spacer></v-spacer>
+          <v-btn text rounded class="text-capitalize font-weight-semibold" @click="cancelDialog = false">
+            Keep Ticket
+          </v-btn>
+          <v-btn
+            depressed
+            rounded
+            color="error"
+            :loading="cancelling"
+            class="text-capitalize font-weight-bold px-5"
+            @click="confirmCancelTicket"
+          >
+            Yes, Cancel
+          </v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+
+    <v-snackbar v-model="snackbar" timeout="3000" rounded="pill" color="#0F172A">
+      {{ snackbarMsg }}
+    </v-snackbar>
   </v-container>
 </template>
 
@@ -365,6 +464,7 @@ import {
   getLocalDateString,
   formatDisplayDate,
   formatCurrency,
+  hasTicketJourneyStarted,
 } from "../../../utils/date";
 
 export default {
@@ -375,30 +475,44 @@ export default {
   data() {
     return {
       todayDate: getLocalDateString(),
+      nowTick: new Date(),
+      timeTimer: null,
       dbBookings: [],
+      hasFetched: false,
       loading: false,
       searchQuery: "",
+      cancelDialog: false,
+      ticketToCancel: null,
+      cancelling: false,
+      snackbar: false,
+      snackbarMsg: "",
     };
   },
   computed: {
     ticketList() {
-      if (this.dbBookings.length > 0) return this.dbBookings;
-      const all = this.$store.state.All_Bus_Pass_Detail || [];
-      if (all.length > 0) return all;
-      const current = this.$store.state.Current_Bus_Passenger_Details || [];
-      return current;
+      if (this.hasFetched) return this.dbBookings;
+      return this.$store.state.All_Bus_Pass_Detail || [];
     },
     activeCount() {
-      return this.ticketList.filter((t) => !this.isTicketExpired(t)).length;
+      return this.ticketList.filter((t) => !this.isTicketInactive(t)).length;
     },
     expiredCount() {
-      return this.ticketList.filter((t) => this.isTicketExpired(t)).length;
+      return this.ticketList.filter(
+        (t) => !this.isTicketCancelled(t) && this.isTicketExpired(t)
+      ).length;
+    },
+    startedTickets() {
+      return this.ticketList.filter((t) => this.isJourneyStarted(t));
     },
     filteredTickets() {
       const q = (this.searchQuery || "").trim().toLowerCase();
       if (!q) return this.ticketList;
       return this.ticketList.filter((t) => {
-        const statusLabel = this.isTicketExpired(t) ? "expired" : t.status || "confirmed";
+        const statusLabel = this.isTicketCancelled(t)
+          ? "cancelled"
+          : this.isTicketExpired(t)
+          ? "expired"
+          : t.status || "confirmed";
         return [
           t.ticket_id,
           t.bus_name,
@@ -415,12 +529,62 @@ export default {
     },
   },
   methods: {
+    isTicketCancelled(ticket) {
+      return Boolean(
+        ticket && String(ticket.status || "").toLowerCase() === "cancelled"
+      );
+    },
     isTicketExpired(ticket) {
       const raw = ticket && (ticket.travel_date || ticket.date);
       if (!raw) return false;
       const dateStr = String(raw).slice(0, 10);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return false;
       return dateStr < this.todayDate;
+    },
+    isTicketInactive(ticket) {
+      return this.isTicketCancelled(ticket) || this.isTicketExpired(ticket);
+    },
+    isJourneyStarted(ticket) {
+      return (
+        !this.isTicketInactive(ticket) &&
+        hasTicketJourneyStarted(ticket, this.nowTick)
+      );
+    },
+    openCancelDialog(ticket) {
+      this.ticketToCancel = ticket;
+      this.cancelDialog = true;
+    },
+    confirmCancelTicket() {
+      if (!this.ticketToCancel) return;
+      this.cancelling = true;
+      const target = this.ticketToCancel;
+      EventServices.cancelBooking(target.ticket_id, target.seat_no)
+        .then((res) => {
+          this.cancelling = false;
+          this.cancelDialog = false;
+          if (res.data && res.data.status === constant.SUCCESS_STATUS) {
+            this.dbBookings = this.dbBookings.map((t) =>
+              t.ticket_id === target.ticket_id && t.seat_no === target.seat_no
+                ? { ...t, status: "Cancelled" }
+                : t
+            );
+            this.$store.commit("setBookings", this.dbBookings);
+            this.snackbarMsg = `Ticket ${target.ticket_id} (${target.seat_no}) cancelled and seat released.`;
+            this.snackbar = true;
+          } else {
+            this.snackbarMsg =
+              (res.data && res.data.errMsg) || "Could not cancel ticket.";
+            this.snackbar = true;
+          }
+          this.ticketToCancel = null;
+        })
+        .catch(() => {
+          this.cancelling = false;
+          this.cancelDialog = false;
+          this.snackbarMsg = "Could not cancel ticket right now.";
+          this.snackbar = true;
+          this.ticketToCancel = null;
+        });
     },
     formatDate(d) {
       return formatDisplayDate(d) || d;
@@ -457,13 +621,10 @@ export default {
       EventServices.getUserBookings(phone)
         .then((res) => {
           this.loading = false;
-          if (
-            res.data &&
-            res.data.status !== constant.ERROR_STATUS &&
-            res.data.data &&
-            res.data.data.length > 0
-          ) {
-            this.dbBookings = res.data.data.map((item) => ({
+          this.hasFetched = true;
+          if (res.data && res.data.status !== constant.ERROR_STATUS) {
+            const rows = Array.isArray(res.data.data) ? res.data.data : [];
+            this.dbBookings = rows.map((item) => ({
               ticket_id: `R1-${item.ticket_id}`,
               seat_no: item.seat_no || item.seat_id,
               name: item.name,
@@ -485,10 +646,12 @@ export default {
               booked_at: item.booked_at || "",
               date: item.travel_date || "",
             }));
+            this.$store.commit("setBookings", this.dbBookings);
           }
         })
         .catch(() => {
           this.loading = false;
+          this.hasFetched = false;
         });
     },
     getSeatLabel(seatNo) {
@@ -505,6 +668,16 @@ export default {
   mounted() {
     this.$store.commit("clearNewBooking");
     this.fetchBookingsFromDB();
+    this.timeTimer = setInterval(() => {
+      this.nowTick = new Date();
+      this.todayDate = getLocalDateString(this.nowTick);
+    }, 30000);
+  },
+  beforeDestroy() {
+    if (this.timeTimer) {
+      clearInterval(this.timeTimer);
+      this.timeTimer = null;
+    }
   },
 };
 </script>
@@ -867,6 +1040,49 @@ export default {
   font-size: 0.72rem;
   font-weight: 700;
   color: #dc2626;
+}
+
+.cancelled-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.qr-cancelled-stamp {
+  background: #475569;
+  box-shadow: 0 3px 10px rgba(71, 85, 105, 0.3);
+}
+
+.cancelled-caption {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #64748b;
+}
+
+.starting-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #b45309;
+  border: 1px solid #fde68a;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.journey-alert {
+  border: 1px solid #fde68a;
 }
 
 @media print {

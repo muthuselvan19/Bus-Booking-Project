@@ -48,7 +48,10 @@
     </div>
 
     <!-- Right Form Panel -->
-    <div class="auth-form-panel">
+    <div class="auth-form-panel" style="position: relative;">
+      <div style="position: absolute; top: 20px; right: 20px; z-index: 2;">
+        <ThemeToggle />
+      </div>
       <div class="auth-card">
         <!-- Mobile Brand -->
         <div class="d-flex d-md-none align-center justify-center mb-5">
@@ -88,7 +91,7 @@
           <label class="field-label">Full Name</label>
           <v-text-field
             v-model.trim="NewUser.name"
-            placeholder="e.g. Muthu Selvan"
+            placeholder="Enter your full name"
             prepend-inner-icon="mdi-account-outline"
             outlined
             dense
@@ -203,11 +206,13 @@
 import EventServices from "../../../services/EventServices";
 import constant from "../../../constant/constant";
 import RouteOneLogo from "../../common/RouteOneLogo.vue";
+import ThemeToggle from "../../common/ThemeToggle.vue";
 
 export default {
   name: "UserInput",
   components: {
     RouteOneLogo,
+    ThemeToggle,
   },
   data() {
     return {
@@ -252,7 +257,7 @@ export default {
         .catch(() => {
           this.loading = false;
           this.errorMsg =
-            "Could not connect to server. Please ensure the backend is running on port 29020.";
+            "Could not create your account right now. Please try again.";
         });
     },
     reset() {

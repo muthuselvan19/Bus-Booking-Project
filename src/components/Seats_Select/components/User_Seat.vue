@@ -721,12 +721,12 @@ export default {
       if (!currentBusId) return;
 
       this.loadingSeats = true;
-      EventServices.getBookedSeats(currentBusId)
+      EventServices.getBookedSeats(currentBusId, this.journeyDate)
         .then((res) => {
           this.loadingSeats = false;
           if (res.data && res.data.status !== constant.ERROR_STATUS && res.data.data) {
             res.data.data.forEach((item) => {
-              if (item.bus_id === currentBusId && item.seat_id) {
+              if (Number(item.bus_id) === Number(currentBusId) && item.seat_id) {
                 const num = parseInt(item.seat_id, 10) || item.seat_id;
                 this.$set(
                   this.booked_seats,
@@ -739,23 +739,27 @@ export default {
         })
         .catch(() => {
           this.loadingSeats = false;
+          const existing = this.$store.state.Total_seat || [];
+          existing.forEach((item) => {
+            if (Number(item.bus_id) === Number(currentBusId) && item.seat_no) {
+              const num = parseInt(String(item.seat_no).replace(/\D/g, ""), 10) || item.seat_no;
+              this.$set(
+                this.booked_seats,
+                num,
+                String(item.gender || "male").toLowerCase()
+              );
+            }
+          });
         });
-
-      const existing = this.$store.state.Total_seat || [];
-      existing.forEach((item) => {
-        if (item.bus_id === currentBusId && item.seat_no) {
-          const num = parseInt(String(item.seat_no).replace(/\D/g, ""), 10) || item.seat_no;
-          this.$set(
-            this.booked_seats,
-            num,
-            String(item.gender || "male").toLowerCase()
-          );
-        }
-      });
     },
   },
   watch: {
     "Current_Bus.busid"() {
+      this.selected_seat = [];
+      this.selected_seat_upper = [];
+      this.fetchBookedSeats();
+    },
+    journeyDate() {
       this.selected_seat = [];
       this.selected_seat_upper = [];
       this.fetchBookedSeats();
