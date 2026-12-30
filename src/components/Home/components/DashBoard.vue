@@ -23,6 +23,17 @@
 
         <button
           type="button"
+          :class="['nav-pill', { active: isOffersActive }]"
+          @click="offers"
+        >
+          <v-icon size="17" class="mr-1" :color="isOffersActive ? '#E11D48' : '#64748B'">
+            mdi-ticket-percent-outline
+          </v-icon>
+          Offers
+        </button>
+
+        <button
+          type="button"
           :class="['nav-pill', { active: isBookingsActive }]"
           @click="booking"
         >
@@ -45,8 +56,19 @@
       <v-spacer class="d-none d-sm-block"></v-spacer>
 
       <!-- Right User Menu Popover -->
-      <div class="d-flex align-center">
-        <!-- Mobile quick booking button -->
+      <div class="d-flex align-center" style="gap: 8px;">
+        <ThemeToggle />
+
+        <!-- Mobile quick offers & booking buttons -->
+        <v-btn
+          icon
+          small
+          class="d-sm-none"
+          :color="isOffersActive ? 'primary' : 'grey darken-1'"
+          @click="offers"
+        >
+          <v-icon>mdi-ticket-percent-outline</v-icon>
+        </v-btn>
         <v-btn
           icon
           small
@@ -110,6 +132,19 @@
               color="#F8FAFC"
               class="justify-start text-capitalize font-weight-medium mb-2 rounded-lg"
               style="color: #0F172A; border: 1px solid #E2E8F0;"
+              @click="goOffersFromMenu"
+            >
+              <v-icon left size="16" color="#E11D48">mdi-ticket-percent-outline</v-icon>
+              Offers &amp; Coupons
+            </v-btn>
+
+            <v-btn
+              block
+              depressed
+              small
+              color="#F8FAFC"
+              class="justify-start text-capitalize font-weight-medium mb-2 rounded-lg"
+              style="color: #0F172A; border: 1px solid #E2E8F0;"
               @click="goBookingsFromMenu"
             >
               <v-icon left size="16" color="#E11D48">mdi-ticket-confirmation-outline</v-icon>
@@ -131,20 +166,74 @@
         </v-menu>
       </div>
     </div>
+
+    <v-snackbar
+      v-model="journeyAlertOpen"
+      top
+      right
+      timeout="9000"
+      color="#92400E"
+      rounded="lg"
+      elevation="8"
+    >
+      <div class="d-flex align-center">
+        <v-icon size="20" color="#FDE68A" class="mr-3">mdi-bus-clock</v-icon>
+        <div>
+          <div class="font-weight-bold text-body-2">
+            Your journey is about to start!
+          </div>
+          <div v-if="journeyAlertDetail" class="text-caption" style="opacity: 0.9;">
+            {{ journeyAlertDetail }}
+          </div>
+        </div>
+      </div>
+      <template v-slot:action="{ attrs }">
+        <v-btn
+          v-if="!isBookingsActive"
+          text
+          small
+          color="#FDE68A"
+          class="text-capitalize font-weight-bold"
+          v-bind="attrs"
+          @click="openAlertedBooking"
+        >
+          View
+        </v-btn>
+        <v-btn
+          icon
+          small
+          color="white"
+          v-bind="attrs"
+          @click="journeyAlertOpen = false"
+        >
+          <v-icon size="16">mdi-close</v-icon>
+        </v-btn>
+      </template>
+    </v-snackbar>
   </header>
 </template>
 
 <script>
 import RouteOneLogo from "../../common/RouteOneLogo.vue";
+import ThemeToggle from "../../common/ThemeToggle.vue";
+import EventServices from "../../../services/EventServices";
+import constant from "../../../constant/constant";
+import { hasTicketJourneyStarted } from "../../../utils/date";
+
+const ALERTED_KEY = "routeone_started_alerts";
 
 export default {
   name: "DashBoard",
   components: {
     RouteOneLogo,
+    ThemeToggle,
   },
   data() {
     return {
       menuOpen: false,
+      journeyAlertOpen: false,
+      journeyAlertDetail: "",
+      journeyCheckTimer: null,
     };
   },
   computed: {
@@ -169,6 +258,9 @@ export default {
     isHomeActive() {
       return ["/home", "/seat", "/pay"].includes(this.$route.path);
     },
+    isOffersActive() {
+      return this.$route.path === "/offers";
+    },
     isBookingsActive() {
       return this.$route.path === "/booked";
     },
@@ -185,12 +277,103 @@ export default {
     if (this.$route.path === "/booked") {
       this.$store.commit("clearNewBooking");
     }
+    this.checkJourneyStartAlerts();
+    this.journeyCheckTimer = setInterval(() => {
+      this.checkJourneyStartAlerts();
+    }, 30000);
+  },
+  beforeDestroy() {
+    if (this.journeyCheckTimer) {
+      clearInterval(this.journeyCheckTimer);
+      this.journeyCheckTimer = null;
+    }
   },
   methods: {
+    getAlertedKeys() {
+      try {
+        const raw = sessionStorage.getItem(ALERTED_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    },
+    saveAlertedKeys(keys) {
+      try {
+        sessionStorage.setItem(ALERTED_KEY, JSON.stringify(keys));
+      } catch (e) {}
+    },
+    evaluateTicketsForAlert(tickets) {
+      if (!Array.isArray(tickets) || tickets.length === 0) return;
+      const now = new Date();
+      const alerted = this.getAlertedKeys();
+      const newlyStarted = tickets.filter((t) => {
+        if (!hasTicketJourneyStarted(t, now)) return false;
+        const id = String(t.ticket_id || "").replace(/^R1-/i, "");
+        const key = `${id}-${t.seat_no || t.seat_id}-${String(
+          t.travel_date || t.date || ""
+        ).slice(0, 10)}`;
+        return !alerted.includes(key);
+      });
+
+      if (newlyStarted.length === 0) return;
+
+      const updated = [
+        ...alerted,
+        ...newlyStarted.map((t) => {
+          const id = String(t.ticket_id || "").replace(/^R1-/i, "");
+          return `${id}-${t.seat_no || t.seat_id}-${String(
+            t.travel_date || t.date || ""
+          ).slice(0, 10)}`;
+        }),
+      ];
+      this.saveAlertedKeys(updated);
+
+      const first = newlyStarted[0];
+      const route =
+        first.from && first.to ? `${first.from} → ${first.to}` : "";
+      const seat = first.seat_no || first.seat_id ? `Seat ${first.seat_no || first.seat_id}` : "";
+      this.journeyAlertDetail =
+        newlyStarted.length === 1
+          ? [route, seat].filter(Boolean).join(" • ")
+          : `${newlyStarted.length} tickets for today have reached departure time.`;
+      this.journeyAlertOpen = true;
+    },
+    checkJourneyStartAlerts() {
+      const phone = this.userPhone;
+      if (!phone) return;
+      const stored = this.$store.state.All_Bus_Pass_Detail || [];
+      if (stored.length > 0) {
+        this.evaluateTicketsForAlert(stored);
+      }
+      EventServices.getUserBookings(phone)
+        .then((res) => {
+          if (
+            res.data &&
+            res.data.status !== constant.ERROR_STATUS &&
+            Array.isArray(res.data.data)
+          ) {
+            this.evaluateTicketsForAlert(res.data.data);
+          }
+        })
+        .catch(() => {});
+    },
+    openAlertedBooking() {
+      this.journeyAlertOpen = false;
+      this.booking();
+    },
     home() {
       if (this.$route.path !== "/home") {
         this.$router.push("/home");
       }
+    },
+    offers() {
+      if (this.$route.path !== "/offers") {
+        this.$router.push("/offers");
+      }
+    },
+    goOffersFromMenu() {
+      this.menuOpen = false;
+      this.offers();
     },
     booking() {
       this.$store.commit("clearNewBooking");

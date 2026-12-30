@@ -36,6 +36,11 @@ const routes = [
     component: () => import("../views/Bookings.vue"),
   },
   {
+    name: "offers",
+    path: "/offers",
+    component: () => import("../views/Offers.vue"),
+  },
+  {
     path: "*",
     redirect: "/login",
   },

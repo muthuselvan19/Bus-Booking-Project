@@ -54,3 +54,25 @@ export function formatCurrency(amount) {
   const num = Number(amount || 0);
   return num.toLocaleString("en-IN", { maximumFractionDigits: 0 });
 }
+
+export function hasTicketJourneyStarted(ticket, now = new Date()) {
+  if (!ticket) return false;
+  if (String(ticket.status || "").toLowerCase() === "cancelled") return false;
+
+  const rawDate = ticket.travel_date || ticket.date;
+  const departTime =
+    ticket.departure_time || ticket.depart || ticket.busdepartTime;
+  if (!rawDate || !departTime) return false;
+
+  const dateStr = String(rawDate).slice(0, 10);
+  if (dateStr !== getLocalDateString(now)) return false;
+
+  const validTime = /^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i.test(
+    String(departTime).trim()
+  );
+  if (!validTime) return false;
+
+  const departMinutes = parseTimeToMinutes(departTime);
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  return nowMinutes >= departMinutes;
+}

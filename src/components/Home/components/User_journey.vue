@@ -193,7 +193,7 @@
       >
         <div class="d-flex flex-wrap align-center justify-space-between">
           <span class="mr-3">
-            Unable to load buses from the server. Make sure the Go backend is running on port 29020.
+            Unable to load buses right now. Please try again.
           </span>
           <v-btn small rounded depressed color="error" @click="fetchInitialData">
             <v-icon left small>mdi-refresh</v-icon> Retry
@@ -277,7 +277,7 @@ export default {
           color: "#E11D48",
           bg: "#FFF1F2",
           title: "Best Fare Coupons",
-          desc: "Live promo codes fetched straight from our offers database.",
+          desc: "Instant promo codes ready to apply at checkout.",
         },
         {
           icon: "mdi-qrcode",

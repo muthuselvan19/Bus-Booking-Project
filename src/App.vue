@@ -11,6 +11,16 @@
 <script>
 export default {
   name: "App",
+  mounted() {
+    const isDark = Boolean(this.$vuetify.theme.dark);
+    document.documentElement.setAttribute(
+      "data-theme",
+      isDark ? "dark" : "light"
+    );
+    if (document.body) {
+      document.body.classList.toggle("routeone-dark", isDark);
+    }
+  },
 };
 </script>
 

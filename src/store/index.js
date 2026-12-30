@@ -28,6 +28,7 @@ function removeSaved(key) {
 const savedUser = getSaved("wb_user", {});
 const savedBookings = getSaved("wb_bookings", []);
 const savedBus = getSaved("wb_selected_bus", {});
+const savedPassengers = getSaved("wb_passengers", []);
 const savedDate = localStorage.getItem("wb_date") || getLocalDateString();
 
 export default new Vuex.Store({
@@ -60,7 +61,9 @@ export default new Vuex.Store({
     Selected_Bus_Essential_Val: [],
 
     Passenger_Details: [],
-    Current_Bus_Passenger_Details: [],
+    Current_Bus_Passenger_Details: Array.isArray(savedPassengers)
+      ? savedPassengers
+      : [],
     All_Bus_Pass_Detail: savedBookings,
     hasNewBooking: false,
   },
@@ -133,6 +136,7 @@ export default new Vuex.Store({
         removeSaved("wb_user");
         removeSaved("wb_bookings");
         removeSaved("wb_selected_bus");
+        removeSaved("wb_passengers");
       }
     },
 
@@ -175,7 +179,15 @@ export default new Vuex.Store({
       if (Array.isArray(params)) {
         state.Passenger_Details.push(...params);
         state.Current_Bus_Passenger_Details = params;
+        setSaved("wb_passengers", params);
       }
+    },
+
+    clearPendingPassengers(state) {
+      state.Current_Bus_Passenger_Details = [];
+      state.Lower_seat = [];
+      state.Upper_seat = [];
+      removeSaved("wb_passengers");
     },
 
     essential(state, params) {
@@ -188,6 +200,11 @@ export default new Vuex.Store({
         state.hasNewBooking = true;
         setSaved("wb_bookings", state.All_Bus_Pass_Detail);
       }
+    },
+
+    setBookings(state, params) {
+      state.All_Bus_Pass_Detail = Array.isArray(params) ? params : [];
+      setSaved("wb_bookings", state.All_Bus_Pass_Detail);
     },
 
     setNewBooking(state, val) {

@@ -59,7 +59,10 @@
     </div>
 
     <!-- Right Form Panel -->
-    <div class="auth-form-panel">
+    <div class="auth-form-panel" style="position: relative;">
+      <div style="position: absolute; top: 20px; right: 20px; z-index: 2;">
+        <ThemeToggle />
+      </div>
       <div class="auth-card">
         <!-- Mobile Brand Header -->
         <div class="d-flex d-md-none align-center justify-center mb-6">
@@ -147,6 +150,27 @@
         >
           Create Free Account
         </v-btn>
+        <div class="demo-hint mt-5">
+          <div class="d-flex align-center justify-space-between flex-wrap" style="gap: 8px;">
+            <div>
+              <div class="demo-hint-title">Demo Account</div>
+              <div class="demo-hint-creds tabular-nums">
+                {{ demoPhone }} • {{ demoPassword }}
+              </div>
+            </div>
+            <v-btn
+              x-small
+              rounded
+              depressed
+              color="#FFF1F2"
+              class="text-capitalize font-weight-bold px-3"
+              style="color: #E11D48; height: 28px;"
+              @click="fillDemoCredentials"
+            >
+              Auto-fill
+            </v-btn>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -155,12 +179,15 @@
 <script>
 import EventServices from "../../../services/EventServices";
 import constant from "../../../constant/constant";
+import { DEMO_USER } from "../../../services/sampleData";
 import RouteOneLogo from "../../common/RouteOneLogo.vue";
+import ThemeToggle from "../../common/ThemeToggle.vue";
 
 export default {
   name: "UserLogin",
   components: {
     RouteOneLogo,
+    ThemeToggle,
   },
   data() {
     return {
@@ -168,6 +195,8 @@ export default {
       show: false,
       loading: false,
       errorMsg: "",
+      demoPhone: DEMO_USER.ph_nu,
+      demoPassword: DEMO_USER.pass,
       loginData: {
         user_ph: "",
         user_ps: "",
@@ -180,6 +209,11 @@ export default {
     };
   },
   methods: {
+    fillDemoCredentials() {
+      this.loginData.user_ph = this.demoPhone;
+      this.loginData.user_ps = this.demoPassword;
+      this.errorMsg = "";
+    },
     login() {
       if (this.$refs.form && !this.$refs.form.validate()) return;
       this.loading = true;
@@ -199,7 +233,7 @@ export default {
         .catch(() => {
           this.loading = false;
           this.errorMsg =
-            "Unable to reach the server. Please verify the backend is running on port 29020.";
+            "Unable to sign in right now. Please try again.";
         });
     },
   },
@@ -439,5 +473,26 @@ export default {
   flex: 1;
   height: 1px;
   background: #e2e8f0;
+}
+
+.demo-hint {
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+  padding: 11px 14px;
+}
+
+.demo-hint-title {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #64748b;
+}
+
+.demo-hint-creds {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #0f172a;
 }
 </style>

@@ -1,7 +1,11 @@
 import axios from "axios";
+import Api from "./Api";
 
-// Uses relative baseURL by default so vue.config.js devServer proxies /api to http://localhost:29020.
-// Override with VUE_APP_API_URL in production deployments if API lives on another origin.
+// Runs standalone in the browser with localStorage-backed sample data by default,
+// so the frontend works live on Vercel without any database or backend server.
+// Set VUE_APP_USE_BACKEND=true (and optionally VUE_APP_API_URL) to connect a live API.
+const useBackend = process.env.VUE_APP_USE_BACKEND === "true";
+
 const baseClientApi = axios.create({
   baseURL: process.env.VUE_APP_API_URL || "",
   timeout: 8000,
@@ -10,7 +14,7 @@ const baseClientApi = axios.create({
   },
 });
 
-export default {
+const remoteApi = {
   postUser(userData) {
     return baseClientApi.post("/api/postUser", userData);
   },
@@ -35,13 +39,23 @@ export default {
     return baseClientApi.get("/api/GetRoutes");
   },
 
-  getBookedSeats(busId) {
-    const query = busId ? `?busId=${encodeURIComponent(busId)}` : "";
+  getBookedSeats(busId, travelDate) {
+    const params = [];
+    if (busId) params.push(`busId=${encodeURIComponent(busId)}`);
+    if (travelDate) params.push(`date=${encodeURIComponent(travelDate)}`);
+    const query = params.length ? `?${params.join("&")}` : "";
     return baseClientApi.get(`/api/getBookedSeats${query}`);
   },
 
   postBooking(bookingData) {
     return baseClientApi.post("/api/Booking", bookingData);
+  },
+
+  cancelBooking(ticketId, seatNo) {
+    return baseClientApi.put("/api/CancelBooking", {
+      ticket_id: ticketId,
+      seat_no: seatNo,
+    });
   },
 
   getUserBookings(phone) {
@@ -53,3 +67,5 @@ export default {
     return baseClientApi.get("/api/GetCoupons");
   },
 };
+
+export default useBackend ? remoteApi : Api;
